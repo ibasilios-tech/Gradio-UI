@@ -1,0 +1,16 @@
+gradio
+tqdm
+transformers==5.9.0
+sentence-transformers==5.5.1
+# Use a 1.x release of huggingface_hub compatible with the above packages
+huggingface-hub==1.19.1
+gradio==4.44.0
+gradio-client==1.3.0
+tokenizers==0.22.2
+sentencepiece
+pypdf
+requests
+tqdm
+# Optional / system-specific: install a torch wheel suitable for your CPU/GPU
+# Example (CPU-only):
+# pip install --index-url https://download.pytorch.org/whl/cpu torch

@@ -1,4 +1,6 @@
 my_env/
+.venv/
+.gradio/
 __pycache__/
 *.py[cod]
 .env
