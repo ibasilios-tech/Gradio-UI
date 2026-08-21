@@ -120,7 +120,7 @@ answer = qa.run(query)
 
 ### Prerequisites
 ```bash
-cd /home/isma/Gradio-UI
+cd /home/ibf/projects/Gradio-UI
 source my_env/bin/activate
 ```
 
@@ -131,11 +131,22 @@ python -m pip install pypdf -q
 
 ### Start the Gradio App
 ```bash
-python gradio_demo.py
+bash run_app.sh
 ```
 
 ### Access the Application
 Open browser: **http://127.0.0.1:7860**
+
+### After Restarting the Machine
+
+OpenWebUI and this Gradio app are separate services. Start OpenWebUI at **http://localhost:3000/** first, then open a second terminal and run:
+
+```bash
+cd /home/ibf/projects/Gradio-UI
+bash run_app.sh
+```
+
+Use **http://127.0.0.1:7860/** for the Gradio app. Leave the terminal running; press `Ctrl+C` there to stop it.
 
 ---
 

@@ -3,36 +3,33 @@
 # Quick Start: Gradio AI App with RAG
 # Usage: bash run_app.sh
 
-cd /home/isma/Gradio-UI
+cd "$(dirname "$0")"
 
 echo "========================================="
 echo "  Gradio AI App with RAG Integration"
 echo "========================================="
 echo ""
 
-# Check if virtual environment exists
-if [ ! -d "my_env" ]; then
+VENV_DIR=".venv"
+if [ ! -x "$VENV_DIR/bin/python" ]; then
+    VENV_DIR="my_env"
+fi
+
+# Check if the fallback virtual environment exists
+if [ ! -d "$VENV_DIR" ]; then
     echo "Creating virtual environment..."
-    python3 -m venv my_env
+    python3 -m venv "$VENV_DIR"
 fi
 
 # Activate virtual environment
-source my_env/bin/activate
+source "$VENV_DIR/bin/activate"
 
 echo "Checking dependencies..."
 python -m pip install --upgrade pip -q
 
-# Install required packages
+# Install the versions required by the application
 echo "Installing/updating required packages..."
-python -m pip install \
-    gradio \
-    transformers \
-    sentence-transformers \
-    torch \
-    langchain \
-    langchain-community \
-    pypdf \
-    -q
+python -m pip install -r requirements.txt -q
 
 echo ""
 echo "✅ All dependencies ready!"

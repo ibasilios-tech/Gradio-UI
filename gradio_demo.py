@@ -19,20 +19,34 @@ import subprocess
 import os
 import tempfile
 
-# Initialize open-source models
-print("Loading models... this may take a moment on first run")
+sentiment_pipeline = None
+text_generator = None
+embedder = None
+zero_shot_classifier = None
 
-# Option 1: Sentiment Analysis using transformers
-sentiment_pipeline = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
+def get_sentiment_pipeline():
+    global sentiment_pipeline
+    if sentiment_pipeline is None:
+        sentiment_pipeline = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
+    return sentiment_pipeline
 
-# Option 2: Text Generation
-text_generator = pipeline("text-generation", model="gpt2")
+def get_text_generator():
+    global text_generator
+    if text_generator is None:
+        text_generator = pipeline("text-generation", model="gpt2")
+    return text_generator
 
-# Option 3: Embeddings using sentence-transformers
-embedder = SentenceTransformer('all-MiniLM-L6-v2')
+def get_embedder():
+    global embedder
+    if embedder is None:
+        embedder = SentenceTransformer('all-MiniLM-L6-v2')
+    return embedder
 
-# Option 4: Zero-shot classification
-zero_shot_classifier = pipeline("zero-shot-classification", model="facebook/bart-large-mnli")
+def get_zero_shot_classifier():
+    global zero_shot_classifier
+    if zero_shot_classifier is None:
+        zero_shot_classifier = pipeline("zero-shot-classification", model="facebook/bart-large-mnli")
+    return zero_shot_classifier
 
 # ============= RAG IMPLEMENTATION =============
 class OllamaLLM(LLM):
@@ -185,21 +199,21 @@ def analyze_sentiment(text):
     """Analyze sentiment of input text"""
     if not text.strip():
         return "Please enter some text"
-    result = sentiment_pipeline(text[:512])  # Limit to 512 tokens
+    result = get_sentiment_pipeline()(text[:512])  # Limit to 512 tokens
     return f"Sentiment: {result[0]['label']}\nConfidence: {result[0]['score']:.2%}"
 
 def generate_text(text, max_tokens=50):
     """Generate text continuation"""
     if not text.strip():
         return "Please enter some text"
-    result = text_generator(text[:100], max_length=max_tokens, num_return_sequences=1)
+    result = get_text_generator()(text[:100], max_length=max_tokens, num_return_sequences=1)
     return result[0]['generated_text']
 
 def get_text_embeddings(text):
     """Get embeddings for text"""
     if not text.strip():
         return "Please enter some text"
-    embedding = embedder.encode(text)
+    embedding = get_embedder().encode(text)
     return f"Embedding generated with {len(embedding)} dimensions\nFirst 10 values: {embedding[:10].round(4)}"
 
 def classify_text(text, candidate_labels):
@@ -207,7 +221,7 @@ def classify_text(text, candidate_labels):
     if not text.strip() or not candidate_labels.strip():
         return "Please enter text and at least one label"
     labels = [label.strip() for label in candidate_labels.split(',')]
-    result = zero_shot_classifier(text[:512], labels)
+    result = get_zero_shot_classifier()(text[:512], labels)
     output = "Classification Results:\n"
     for label, score in zip(result['labels'], result['scores']):
         output += f"{label}: {score:.2%}\n"
@@ -291,4 +305,4 @@ with gr.Blocks(title="Open-Source AI Demo") as demo:
             calc_btn.click(add_numbers, inputs=[num1_input, num2_input], outputs=calc_output)
 
 # Launch the interface
-demo.launch(server_name="127.0.0.1", server_port=7860, share=False)
+demo.launch(server_name="0.0.0.0", server_port=7860, share=False)
